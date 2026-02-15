@@ -1,33 +1,20 @@
-'use client';
-
 import MobileHeader from './MobileHeader';
 import DesktopHeader from './DesktopHeader';
 import Sidebar from './Sidebar';
-import { useEffect, useState } from 'react';
-import { useAppDispatch } from '../lib/hooks';
+import { useState } from 'react';
 
 const CombinedHeader = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  const [pageWidth, setPageWidth] = useState<number>(0);
-
-  const dispatch = useAppDispatch();
-
-  useEffect(() => {
-    setPageWidth(window.innerWidth);
-
-    const handleResize = () => setPageWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   return (
     <>
-      {pageWidth < 760 ? (
+      <div className="block md:hidden">
         <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-      ) : (
+      </div>
+
+      <div className="hidden md:block">
         <DesktopHeader />
-      )}
+      </div>
 
       <Sidebar
         isSidebarOpen={isSidebarOpen}
