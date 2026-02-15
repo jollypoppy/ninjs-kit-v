@@ -1,68 +1,30 @@
 'use client';
 
 //HELPER COMPONENTS
-import MobileHeader from './components/MobileHeader';
-import DesktopHeader from './components/DesktopHeader';
-import Sidebar from './components/Sidebar';
 import Image from 'next/image';
 import Link from 'next/link';
 import Recommendations from './components/Recommendations';
 
-//IMPORTING HOOKS
-import { useState, useEffect } from 'react';
-
 //IMPORTING DEPS
-import axios from 'axios';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 
 //IMPORTING PAGE ASSETS
 import logo from '@/public/ninja-logo.webp';
-import image1 from '@/public/1.webp';
-import image2 from '@/public/2.webp';
-import image3 from '@/public/3.webp';
-import image4 from '@/public/4.webp';
-import image5 from '@/public/5.webp';
-import image6 from '@/public/6.webp';
-import image7 from '@/public/7.webp';
-import image8 from '@/public/8.webp';
-import image9 from '@/public/9.webp';
-import image10 from '@/public/10.webp';
 import image11 from '@/public/11.png';
 import image12 from '@/public/12.png';
 import image13 from '@/public/13.png';
-import productImage from '@/public/15.webp';
 import Popular from './components/Popular';
+import poster from '@/public/poster.png';
+import CombinedHeader from './components/CombinedHeader';
 
 const Home = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  const [pageWidth, setPageWidth] = useState<number>(0);
-  const DEV_API = process.env.NEXT_PUBLIC_API_URL;
-
-  useEffect(() => {
-    setPageWidth(window.innerWidth);
-
-    const handleResize = () => setPageWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   const submitEmail = () => {
     alert('Email submitted');
   };
 
   return (
     <>
-      {pageWidth < 760 ? (
-        <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-      ) : (
-        <DesktopHeader />
-      )}
-
-      <Sidebar
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-      />
+      <CombinedHeader />
 
       {/* HERO SECTION */}
       <section className="">
@@ -74,6 +36,7 @@ const Home = () => {
               loop
               muted
               playsInline
+              poster={poster.src}
               className="w-full h-full object-cover"
             >
               <source src="/1.mp4" type="video/mp4" />

@@ -1,9 +1,7 @@
 'use client';
 
 // UI COMPONENTS
-import DesktopHeader from '@/app/components/DesktopHeader';
-import MobileHeader from '@/app/components/MobileHeader';
-import Sidebar from '@/app/components/Sidebar';
+import CombinedHeader from './CombinedHeader';
 import Image from 'next/image';
 
 // ASSETS
@@ -11,86 +9,32 @@ import bin from '@/public/bin.png';
 
 // STATE
 import { useAppSelector, useAppDispatch } from '@/app/lib/hooks';
-import { removeFromCart } from '@/app/lib/features/cart/cartSlice';
 
 // DEPS
-import axios from 'axios';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppContext } from '@/app/context/AppContext';
-import { toast } from 'react-toastify';
-
-// TYPES
-import IProduct from '@/app/interfaces/IProduct';
+import useCart from '../hooks/useCart';
 
 export default function CartClient() {
-  const DEV_API = process.env.NEXT_PUBLIC_API_URL;
-
-  const [pageWidth, setPageWidth] = useState(0);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [cartDetails, setCartDetails] = useState<IProduct[]>([]);
+  const { isLoading, getCartProducts, cartDetails, removeItem } = useCart();
 
   const cart = useAppSelector((state) => state.cartReducer);
-  const dispatch = useAppDispatch();
 
-  const { user, token } = useAppContext();
   const router = useRouter();
 
   /* ------------------- WINDOW SIZE ------------------- */
-  useEffect(() => {
-    setPageWidth(window.innerWidth);
-
-    const handleResize = () => setPageWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  /* ------------------- AUTH GUARD ------------------- */
-  useEffect(() => {
-    if (!user || !token) {
-      router.replace('/profile');
-    }
-  }, [user, token, router]);
 
   /* ------------------- FETCH CART PRODUCTS ------------------- */
   useEffect(() => {
     if (!cart.length) {
-      setCartDetails([]);
       return;
     }
 
-    const getCartProducts = async () => {
-      try {
-        setIsLoading(true);
-
-        const res = await axios.get(
-          `${DEV_API}/product/get-particular-products`,
-          {
-            params: {
-              productIds: cart.join(','),
-            },
-          },
-        );
-
-        setCartDetails(res.data.data);
-      } catch (error) {
-        console.error(error);
-        toast.error('Failed to load cart products');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     getCartProducts();
-  }, [cart, DEV_API]);
+  }, [cart]);
 
   /* ------------------- HANDLERS ------------------- */
-  const removeItem = (productId?: string) => {
-    dispatch(removeFromCart(productId));
-    setCartDetails((prev) => prev.filter((item) => item._id !== productId));
-  };
 
   const proceedToCheckout = () => {
     router.push('/payment-options');
@@ -100,16 +44,7 @@ export default function CartClient() {
   if (!cart.length) {
     return (
       <>
-        {pageWidth < 760 ? (
-          <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-        ) : (
-          <DesktopHeader />
-        )}
-
-        <Sidebar
-          isSidebarOpen={isSidebarOpen}
-          setIsSidebarOpen={setIsSidebarOpen}
-        />
+        <CombinedHeader />
 
         <section className="mt-50 text-center text-2xl font-semibold text-gray-700 p-3">
           <h2>You do not have any items in your cart</h2>
@@ -121,17 +56,7 @@ export default function CartClient() {
   /* ------------------- MAIN UI ------------------- */
   return (
     <>
-      {pageWidth < 760 ? (
-        <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-      ) : (
-        <DesktopHeader />
-      )}
-
-      <Sidebar
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-      />
-
+      <CombinedHeader />
       {isLoading ? (
         <section className="flex justify-center mt-70">
           <span className="loading loading-ring loading-xl w-25 block" />

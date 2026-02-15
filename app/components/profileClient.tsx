@@ -4,13 +4,12 @@
 import { useState, useEffect } from 'react';
 import { useAppContext } from '@/app/context/AppContext';
 import { useRouter } from 'next/navigation';
-import axios from 'axios';
 import { toast } from 'react-toastify';
+import useProfile from '../hooks/useProfile';
+import useAuth from '../hooks/useAuth';
 
 // COMPONENTS
-import MobileHeader from '@/app/components/MobileHeader';
-import DesktopHeader from '@/app/components/DesktopHeader';
-import Sidebar from '@/app/components/Sidebar';
+import CombinedHeader from './CombinedHeader';
 
 interface IUser {
   _id: string;
@@ -25,26 +24,14 @@ export default function ProfileClient() {
   const router = useRouter();
 
   const [mounted, setMounted] = useState(false);
-  const [pageWidth, setPageWidth] = useState(0);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [userDetails, setUserDetails] = useState<IUser | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+
+  const { getUser, isLoading, userDetails } = useProfile();
+  const { logout } = useAuth();
 
   /* -------------------- MOUNT GUARD -------------------- */
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  /* -------------------- WINDOW SIZE -------------------- */
-  useEffect(() => {
-    if (!mounted) return;
-
-    setPageWidth(window.innerWidth);
-    const handleResize = () => setPageWidth(window.innerWidth);
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [mounted]);
 
   /* -------------------- AUTH GUARD -------------------- */
   useEffect(() => {
@@ -57,30 +44,8 @@ export default function ProfileClient() {
   useEffect(() => {
     if (!mounted || !user) return;
 
-    const getUser = async () => {
-      try {
-        setIsLoading(true);
-        const res = await axios.get(`${DEV_API}/auth/get-user/${user}`);
-        setUserDetails(res.data.data);
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || 'Failed to load profile');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     getUser();
   }, [mounted, user, DEV_API]);
-
-  /* -------------------- LOGOUT -------------------- */
-  const logout = () => {
-    localStorage.removeItem('ninja-token');
-    localStorage.removeItem('ninja-user');
-    localStorage.removeItem('ninja-cart');
-
-    toast.success('You have successfully logged out!');
-    router.replace('/');
-  };
 
   /* -------------------- HYDRATION BLOCK -------------------- */
   if (!mounted) return null;
@@ -97,16 +62,7 @@ export default function ProfileClient() {
   /* -------------------- UI -------------------- */
   return (
     <>
-      {pageWidth < 760 ? (
-        <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-      ) : (
-        <DesktopHeader />
-      )}
-
-      <Sidebar
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-      />
+      <CombinedHeader />
 
       <section className="mt-20 flex flex-col gap-3 p-5 md:p-10 lg:p-15 xl:p-20">
         <h1 className="text-center text-2xl text-gray-700 font-semibold">

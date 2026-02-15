@@ -5,6 +5,7 @@ import './globals.css';
 import ToastProvider from './components/ToastProvider';
 import StoreProvider from './StoreProvider';
 import AppProvider from './context/AppContext';
+import CartHydrator from './CartHydrator';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -34,7 +35,10 @@ export default function RootLayout({
       >
         <ToastProvider />
         <AppProvider>
-          <StoreProvider> {children}</StoreProvider>
+          <StoreProvider>
+            <CartHydrator />
+            {children}
+          </StoreProvider>
         </AppProvider>
       </body>
     </html>

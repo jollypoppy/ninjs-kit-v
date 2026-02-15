@@ -1,9 +1,6 @@
 //IMPORTING HOOKS
-import { useState, useEffect } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
-
-//IMPORTING DEPS
-import axios from 'axios';
+import useProducts from '../hooks/useProducts';
+import { useEffect } from 'react';
 
 //IMPORTING HELPER COMPONENTS
 import ProductCard from './ProductCard';
@@ -12,24 +9,10 @@ import ProductCard from './ProductCard';
 import IProduct from '../interfaces/IProduct';
 
 const Popular = () => {
-  const [popular, setPopular] = useState<IProduct[]>();
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const DEV_API = process.env.NEXT_PUBLIC_API_URL;
+  const { popular, isLoading, getPopularRecommendations } = useProducts();
 
   useEffect(() => {
-    const getPopular = async () => {
-      try {
-        setIsLoading(true);
-        const response = await axios.get(`${DEV_API}/product/get-popular`);
-
-        setPopular(response.data.data);
-        setIsLoading(false);
-      } catch (error: any) {
-        toast.error(error.response.message);
-        setIsLoading(false);
-      }
-    };
-    getPopular();
+    getPopularRecommendations('get-popular');
   }, []);
 
   return (

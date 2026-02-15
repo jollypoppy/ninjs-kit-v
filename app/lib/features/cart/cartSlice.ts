@@ -1,9 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialState =
-  typeof window !== 'undefined'
-    ? JSON.parse(localStorage.getItem('ninja-cart') || '[]')
-    : [];
+const initialState: string[] = [];
 
 const cartSlice = createSlice({
   name: 'cartSlice',
@@ -28,9 +25,15 @@ const cartSlice = createSlice({
     clearCart: (state, action) => {
       state = [];
     },
+
+    setState: (state, action) => {
+      state = action.payload;
+      return state;
+    },
   },
 });
 
-export const { addToCart, removeFromCart, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, clearCart, setState } =
+  cartSlice.actions;
 
 export const cartReducer = cartSlice.reducer;

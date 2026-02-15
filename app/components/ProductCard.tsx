@@ -22,7 +22,14 @@ const ProductCard = ({
     <Link href={`/product/${productId}`}>
       <div className="w-64 h-90 flex flex-col justify-between gap-3 transition-all duration-300 hover:scale-105 hover:shadow-lg cursor-pointer">
         <span className="block h-80 relative">
-          <Image src={picture} alt="" fill />
+          <Image
+            src={picture}
+            alt=""
+            fill
+            sizes="16rem 24rem"
+            priority
+            loading="eager"
+          />
         </span>
 
         <span>

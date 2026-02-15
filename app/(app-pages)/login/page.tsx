@@ -1,81 +1,16 @@
 'use client';
-import axios from 'axios';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'react-toastify';
+import useAuth from '@/app/hooks/useAuth';
 
 //IMPORTING HELPER COMPONENTS
-import MobileHeader from '@/app/components/MobileHeader';
-import DesktopHeader from '@/app/components/DesktopHeader';
-import Sidebar from '@/app/components/Sidebar';
+import CombinedHeader from '@/app/components/CombinedHeader';
+import Link from 'next/link';
 
 const LoginPage = () => {
-  const DEV_API = process.env.NEXT_PUBLIC_API_URL;
-  const router = useRouter();
-
-  const [pageWidth, setPageWidth] = useState<number>(0);
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    setPageWidth(window.innerWidth);
-
-    const handleResize = () => setPageWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const [userDetails, setUserDetails] = useState({
-    email: '',
-    password: '',
-  });
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleChange = (event: any) => {
-    const { name, value } = event.target;
-
-    setUserDetails((prevDetails) => {
-      return {
-        ...prevDetails,
-        [name]: value,
-      };
-    });
-  };
-
-  const login = async () => {
-    try {
-      const { email, password } = userDetails;
-      setIsLoading(true);
-
-      const response = await axios.post(`${DEV_API}/auth/user-login`, {
-        email,
-        password,
-      });
-
-      localStorage.setItem('ninja-token', response.data.data.token);
-      localStorage.setItem('ninja-user', response.data.data.userId);
-      window.location.reload();
-      setIsLoading(false);
-      window.location.replace('/');
-    } catch (error: any) {
-      console.log(error.response);
-      toast.error(error.response.data.message);
-      setIsLoading(false);
-    }
-  };
+  const { handleChange, login, isLoading, userDetails } = useAuth();
 
   return (
     <>
-      {pageWidth < 760 ? (
-        <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-      ) : (
-        <DesktopHeader />
-      )}
-
-      <Sidebar
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-      />
+      <CombinedHeader />
       <section className="p-5 md:p-10 lg:p-15 xl:p-20 flex flex-col gap-5">
         <div>
           <h1 className="text-center text-2xl text-gray-700 font-semibold mt-30">
@@ -115,6 +50,15 @@ const LoginPage = () => {
           </button>
         </div>
       </section>
+
+      <p className="text-center text-gray-700 font-semibold">
+        {' '}
+        Don't have an account?{' '}
+        <Link href={'/sign-up'} className="underline">
+          {' '}
+          sign up{' '}
+        </Link>{' '}
+      </p>
     </>
   );
 };

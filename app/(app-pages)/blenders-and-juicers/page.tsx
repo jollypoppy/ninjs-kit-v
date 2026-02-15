@@ -1,65 +1,24 @@
 'use client';
 
 //IMPORTING HELPER COMPONENTS
-import DesktopHeader from '@/app/components/DesktopHeader';
-import MobileHeader from '@/app/components/MobileHeader';
 import ProductCard from '@/app/components/ProductCard';
-import Sidebar from '@/app/components/Sidebar';
 import IProduct from '@/app/interfaces/IProduct';
+import CombinedHeader from '@/app/components/CombinedHeader';
 
 //IMPORTING HOOKS AND DEPS
-import axios from 'axios';
-import { useState, useEffect } from 'react';
-import { toast } from 'react-toastify';
+import useProducts from '@/app/hooks/useProducts';
+import { useEffect } from 'react';
 
 const BlendersAndJuicers = () => {
-  const [pageWidth, setPageWidth] = useState<number>(0);
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [products, setProducts] = useState<IProduct[]>();
-
-  const DEV_API = process.env.NEXT_PUBLIC_API_URL;
+  const { getProductCategory, products, isLoading } = useProducts();
 
   useEffect(() => {
-    setPageWidth(window.innerWidth);
-
-    const handleResize = () => setPageWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    const getProductCategory = async () => {
-      try {
-        setIsLoading(true);
-        const res = await axios.get(
-          `${DEV_API}/product/get-product-by-category/blenders-and-juicers`,
-        );
-        setProducts(res.data.data);
-        setIsLoading(false);
-      } catch (error: any) {
-        console.log(error);
-        toast.error(error.response.data.message);
-        setIsLoading(false);
-      }
-    };
-
-    getProductCategory();
+    getProductCategory('blenders-and-juicers');
   }, []);
 
   return (
     <>
-      {pageWidth < 760 ? (
-        <MobileHeader setIsSidebarOpen={setIsSidebarOpen} />
-      ) : (
-        <DesktopHeader />
-      )}
-
-      <Sidebar
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-      />
+      <CombinedHeader />
 
       {isLoading ? (
         <section className="flex justify-center mt-30">

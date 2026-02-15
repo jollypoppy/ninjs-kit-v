@@ -18,6 +18,7 @@ import venmo from '@/public/payment-options/venmo.webp';
 import cashapp from '@/public/payment-options/cashapp.webp';
 import apple from '@/public/payment-options/apple3.png';
 import zelle from '@/public/payment-options/zelle.png';
+import dollar from '@/public/payment-options/dollar.png';
 import { useAppSelector } from '../lib/hooks';
 
 const PaymentOptionsPage = ({
@@ -106,7 +107,7 @@ const PaymentOptionsPage = ({
             onClick={() => {
               buyNow('venmo');
             }}
-            className="flex items-center gap-3 border border-gray-600 rounded-lg p-3 w-[60%] cursor-pointer"
+            className="flex items-center gap-3 border border-gray-600 rounded-lg p-2 w-[60%] cursor-pointer"
           >
             <Image src={venmo} alt="" className="w-15 h-15 rounded-lg" />
             <p className="text-lg text-gray-700 font-semibold">Venmo</p>
@@ -116,7 +117,7 @@ const PaymentOptionsPage = ({
             onClick={() => {
               buyNow('cashapp');
             }}
-            className="flex items-center gap-3 border border-gray-600 rounded-lg p-3 w-[60%] cursor-pointer"
+            className="flex items-center gap-3 border border-gray-600 rounded-lg p-2 w-[60%] cursor-pointer"
           >
             <Image src={cashapp} alt="" className="w-15 h-15 rounded-lg" />
             <p className="text-lg text-gray-700 font-semibold">Cashapp</p>
@@ -126,7 +127,7 @@ const PaymentOptionsPage = ({
             onClick={() => {
               buyNow('apple-pay');
             }}
-            className="flex items-center gap-3 border border-gray-600 rounded-lg p-3 w-[60%] cursor-pointer"
+            className="flex items-center gap-3 border border-gray-600 rounded-lg p-2 w-[60%] cursor-pointer"
           >
             <Image src={apple} alt="" className="w-15 h-15 rounded-lg" />
             <p className="text-lg text-gray-700 font-semibold">Apple Pay</p>
@@ -136,10 +137,20 @@ const PaymentOptionsPage = ({
             onClick={() => {
               buyNow('zelle');
             }}
-            className="flex items-center gap-3 border border-gray-600 rounded-lg p-3 w-[60%] cursor-pointer"
+            className="flex items-center gap-3 border border-gray-600 rounded-lg p-2 w-[60%] cursor-pointer"
           >
             <Image src={zelle} alt="" className="w-15 h-15 rounded-lg" />
             <p className="text-lg text-gray-700 font-semibold"> Zelle </p>
+          </span>
+
+          <span
+            onClick={() => {
+              buyNow('others');
+            }}
+            className="flex items-center gap-3 border border-gray-600 rounded-lg p-2 w-[60%] cursor-pointer"
+          >
+            <Image src={dollar} alt="" className="w-15 h-15 rounded-lg" />
+            <p className="text-lg text-gray-700 font-semibold"> Others </p>
           </span>
         </div>
       </section>

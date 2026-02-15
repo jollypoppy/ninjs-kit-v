@@ -1,9 +1,6 @@
 //IMPORTING HOOKS
-import { useState, useEffect } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
-
-//IMPORTING DEPS
-import axios from 'axios';
+import { useEffect } from 'react';
+import useProducts from '../hooks/useProducts';
 
 //IMPORTING HELPER COMPONENTS
 import ProductCard from './ProductCard';
@@ -12,31 +9,15 @@ import ProductCard from './ProductCard';
 import IProduct from '../interfaces/IProduct';
 
 const Recommendations = () => {
-  const [recommendations, setRecommendations] = useState<IProduct[]>();
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const DEV_API = process.env.NEXT_PUBLIC_API_URL;
+  const { recommendations, getPopularRecommendations, isLoading } =
+    useProducts();
 
   useEffect(() => {
-    const getRecommendations = async () => {
-      try {
-        setIsLoading(true);
-        const response = await axios.get(
-          `${DEV_API}/product/get-recommendations`,
-        );
-
-        setRecommendations(response.data.data);
-        setIsLoading(false);
-      } catch (error: any) {
-        toast.error(error.response.message);
-        setIsLoading(false);
-      }
-    };
-    getRecommendations();
+    getPopularRecommendations('get-recommendations');
   }, []);
 
   return (
     <section className="mt-15 px-5 py-5 md:px-10 md:mt-20 lg:px-15 lg:mt-25 bg-gray-200">
-      <ToastContainer />
       <h1 className="text-2xl font-semibold md:text-3xl">
         Recommendations for you
       </h1>
